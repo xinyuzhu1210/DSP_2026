@@ -4,6 +4,7 @@ from transformers import AutoTokenizer, AutoModel
 from transformers.trainer_utils import set_seed 
 import pandas as pd
 
+# set random seed
 set_seed(42)
 
 def average_pool(last_hidden_states: Tensor,
