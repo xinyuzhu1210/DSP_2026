@@ -7,10 +7,10 @@ from transformers.trainer_utils import set_seed
 set_seed(42)
 
 # csv containing header names and paragraph texts
-df = pd.read_csv("sections.csv")
+df = pd.read_csv("all_folders_1p36.csv")
 
 # load csv file
-corpus = BM25.load("sections.csv", document_column="Text")
+corpus = BM25.load("all_folders_1p36.csv", document_column="text")
 
 # build the search index
 retriever = BM25.index(corpus)
@@ -25,10 +25,14 @@ ranked_documents = []
 # obtain the corresponding headers of the top-5 ranked documents and put them in a list
 headers_list = []
 
+# obtain the corresponding folders of the top-5 ranked documents and put them in a list
+folders_list = []
+
 # loop through the ranked results
 for result in results[0]:
     ranked_documents.append(result['document'])
-    headers_list.append(df.iloc[result['id']]['Header'])
+    headers_list.append(df.iloc[result['id']]['header'])
+    folders_list.append(df.iloc[result['id']]['folder'])
 
 # get reranker model
 model = AutoModelForSequenceClassification.from_pretrained(
@@ -52,12 +56,12 @@ sentence_pairs = [[query, doc] for doc in documents]
 scores = model.compute_score(sentence_pairs, max_length=256)
 
 # make corresponding pairs/tuples between header and score
-pairs_header_score = list(zip(headers_list, scores))
+pairs_header_score = list(zip(headers_list, scores, folders_list))
 
 # sort list of tuples by their second element from high scores to low scores
 sorted_list = sorted(pairs_header_score, key=lambda x: x[1], reverse=True)
 
 # print the top-5 re-ranked passages by their header names and scores
 for pair in sorted_list: 
-    print(f'Header: {pair[0]} | Score: {pair[1]}')
+    print(f'Score: {pair[1]} | Folder: {pair[2]} | Header: {pair[0]}')
     # print("\n")

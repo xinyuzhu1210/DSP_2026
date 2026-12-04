@@ -13,12 +13,13 @@ def average_pool(last_hidden_states: Tensor,
     return last_hidden.sum(dim=1) / attention_mask.sum(dim=1)[..., None]
 
 # read data csv and drop nan rows
-df = pd.read_csv("sections.csv")
+df = pd.read_csv("all_folders_1p36.csv")
 df = df.dropna()
 
 # obtain the header names and their respective texts
-text_column_to_list = df['Text'].tolist()
-header_column_to_list = df['Header'].tolist()
+text_column_to_list = df['text'].tolist()
+header_column_to_list = df['header'].tolist()
+folder_column_to_list = df['folder'].tolist()
 
 # put all header/passage texts in the right format
 new_list = []
@@ -51,12 +52,12 @@ scores = (embeddings[:1] @ embeddings[1:].T) * 100
 list_scores = scores.squeeze().tolist()
 
 # make corresponding pairs/tuples between header and score
-pairs_header_score = list(zip(header_column_to_list, list_scores))
+pairs_header_score = list(zip(header_column_to_list, list_scores, folder_column_to_list))
 
 # sort list of tuples by their second element from high scores to low scores
 sorted_list = sorted(pairs_header_score, key=lambda x: x[1], reverse=True)
 
 # print the top-5 ranked passages by their header names and scores
 for pair in sorted_list[:5]: 
-    print(f'Header: {pair[0]} | Score: {pair[1]}')
+    print(f'Score: {pair[1]} | Folder: {pair[2]} | Header: {pair[0]}')
     # print("\n")
