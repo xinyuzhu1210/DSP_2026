@@ -14,7 +14,7 @@ def show_definitions(soup):
     return list_def
 
 
-word_to_search = 'deletie'
+word_to_search = 'ergotherapie'
 scrape_url = 'https://www.woorden.org/woord/' + word_to_search
 
 headers = {"User-Agent": ""}
