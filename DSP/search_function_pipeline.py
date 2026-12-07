@@ -198,9 +198,10 @@ def top_5_acc(path_test_csv, path_input_csv, search_model):
             _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx])
 
         if true_header_label_list[idx].strip().lower() in headers:
-            position_header = headers.index(true_header_label_list[idx].strip().lower())
-            if true_folder_list[idx].strip().lower() == folders[position_header]:
-                exist_in_top5 += 1
+            # position_header = headers.index(true_header_label_list[idx].strip().lower())
+            for item in range(len(headers)):
+                if true_header_label_list[idx].strip().lower() ==  headers[item] and true_folder_list[idx].strip().lower() == folders[item]:
+                    exist_in_top5 += 1
 
     top_5_acc = exist_in_top5/len(test_query_list)
     return top_5_acc
@@ -233,9 +234,10 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
             _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx])
 
         if true_header_label_list[idx].strip().lower() in headers:
-            position_header = headers.index(true_header_label_list[idx].strip().lower())
-            if true_folder_list[idx].strip().lower() == folders[position_header]:
-                reciprocal_rank += 1/(position_header+1)
+            # position_header = headers.index(true_header_label_list[idx].strip().lower())
+            for item in range(len(headers)):
+                if true_header_label_list[idx].strip().lower() ==  headers[item] and true_folder_list[idx].strip().lower() == folders[item]:
+                    reciprocal_rank += 1/(item+1)
         else: 
             reciprocal_rank += 0
 
@@ -245,17 +247,17 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
 # acc_bm25 = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="bm25")
 # print("Top-5 accuracy =", acc_bm25)
 
-# acc_e5 = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="e5")
-# print("Top-5 accuracy = ", acc_e5)
+acc_e5 = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="e5")
+print("Top-5 accuracy = ", acc_e5)
 
-acc_reranker = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="jina_reranker")
-print("Top-5 accuracy = ", acc_reranker)
+# acc_reranker = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="jina_reranker")
+# print("Top-5 accuracy = ", acc_reranker)
 
 # mrr_bm25 = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="bm25")
 # print("MRR@5 score =", mrr_bm25)
 
-# mrr_e5 = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="e5")
-# print("MRR@5 score =", mrr_e5)
+mrr_e5 = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="e5")
+print("MRR@5 score =", mrr_e5)
 
-mrr_reranker = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="jina_reranker")
-print("MRR@5 score =", mrr_reranker)
+# mrr_reranker = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="jina_reranker")
+# print("MRR@5 score =", mrr_reranker)
