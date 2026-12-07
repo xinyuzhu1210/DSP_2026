@@ -195,7 +195,7 @@ def top_5_acc(path_test_csv, path_input_csv, search_model):
         elif search_model == "e5":
             _, folders, headers = e5_search(header_column_to_list, folder_column_to_list, new_list, tokenizer, model, input_query=test_query_list[idx])
         elif search_model == "jina_reranker":
-            _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=20)
+            _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=10)
 
         if true_header_label_list[idx].strip().lower() in headers:
             # position_header = headers.index(true_header_label_list[idx].strip().lower())
@@ -231,7 +231,7 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
         elif search_model == "e5":
             _, folders, headers = e5_search(header_column_to_list, folder_column_to_list, new_list, tokenizer, model, input_query=test_query_list[idx])
         elif search_model == "jina_reranker":
-            _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=20)
+            _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=10)
 
         if true_header_label_list[idx].strip().lower() in headers:
             # position_header = headers.index(true_header_label_list[idx].strip().lower())
