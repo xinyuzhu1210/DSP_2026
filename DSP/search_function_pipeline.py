@@ -31,7 +31,7 @@ def bm25_search(df, corpus, retriever, input_query, k):
 
     # get top 5 results
     queries = [input_query]
-    results = retriever.search(queries, k=5)
+    results = retriever.search(queries, k=k)
     
     folder_top5 = []
     header_top5 = []
