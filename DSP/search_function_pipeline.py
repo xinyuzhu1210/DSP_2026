@@ -134,18 +134,15 @@ def jina_reranker_load_model(path_input_csv):
         trust_remote_code=True,
     )
 
-    return df, corpus, retriever, model
-
-def bm25_jina_reranker(df, corpus, retriever, model, input_query):
-    # get top 5 bm25 results
-    queries = [input_query]
-    results = retriever.search(queries, k=5)
-
-    _, ranked_documents, folders_list, headers_list =  bm25_search(df, corpus, retriever, input_query)
-
     # use cpu (because gpu is not available for us)
     model.to('cpu')
     model.eval()
+
+    return df, corpus, retriever, model
+
+def bm25_jina_reranker(df, corpus, retriever, model, input_query):
+    # get the top 5 documents, folder names, and headers
+    _, ranked_documents, folders_list, headers_list =  bm25_search(df, corpus, retriever, input_query)
 
     # define query and document passages
     query = input_query
