@@ -20,15 +20,6 @@ def bm25_search_build_idx(path_input_csv):
 
 
 def bm25_search(df, corpus, retriever, input_query, k): 
-    # # csv containing header names and paragraph texts
-    # df = pd.read_csv(path_input_csv)
-
-    # # load csv file
-    # corpus = BM25.load(path_input_csv, document_column="text")
-
-    # # build the search index
-    # retriever = BM25.index(corpus)
-
     # get top 5 results
     queries = [input_query]
     results = retriever.search(queries, k=k)
@@ -40,8 +31,6 @@ def bm25_search(df, corpus, retriever, input_query, k):
     # obtain the folder and header names of the top 5
     for result in results[0]:
         # print(f"Score: {result['score']:.2f} | Document: {result['document']} | Header: {df.iloc[result['id']]['header']}")
-        # print("\n")
-        # print(f"Score: {result['score']:.2f} | Folder: {df.iloc[result['id']]['folder']} | Header: {df.iloc[result['id']]['header']}")
         folder_top5.append(df.iloc[result['id']]['folder'].strip().lower())
         header_top5.append(df.iloc[result['id']]['header'].strip().lower())
         document_top5.append(result['document'])
@@ -85,10 +74,6 @@ def e5_search(header_column_to_list, folder_column_to_list, new_list, tokenizer,
 
     # combine query and passages together to give as input for our model
     input_texts = query_list + new_list
-
-    # # obtain the multilingual E5 model and tokenizer
-    # tokenizer = AutoTokenizer.from_pretrained('intfloat/multilingual-e5-small')
-    # model = AutoModel.from_pretrained('intfloat/multilingual-e5-small')
 
     # tokenize the input texts
     batch_dict = tokenizer(input_texts, max_length=128, padding=True, truncation=True, return_tensors='pt')
@@ -182,6 +167,7 @@ def top_5_acc(path_test_csv, path_input_csv, search_model):
 
     exist_in_top5 = 0
 
+    # choose the model and load its relevant models, retrievers, and tokenizers (so that it does not be reloaded in the for loop)
     if search_model == "bm25": 
         df, corpus, retriever = bm25_search_build_idx(path_input_csv)
     elif search_model == "e5":
@@ -189,7 +175,9 @@ def top_5_acc(path_test_csv, path_input_csv, search_model):
     elif search_model == "jina_reranker":
         df, corpus, retriever, model = jina_reranker_load_model(path_input_csv)
 
+    # loop through the test queries
     for idx in range(len(test_query_list)):
+        # choose the model and obtain their search results (mainly their folder and header names)
         if search_model == "bm25": 
             _, _, folders, headers = bm25_search(df, corpus, retriever, input_query=test_query_list[idx], k=5)
         elif search_model == "e5":
@@ -197,12 +185,16 @@ def top_5_acc(path_test_csv, path_input_csv, search_model):
         elif search_model == "jina_reranker":
             _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=20)
 
+        # check whether the test header is in the top-5 retrieved headers
         if true_header_label_list[idx].strip().lower() in headers:
-            # position_header = headers.index(true_header_label_list[idx].strip().lower())
+            # loop through the top-5 retrieved headers
             for item in range(len(headers)):
+                # only consider headers where their folders also match
                 if true_header_label_list[idx].strip().lower() ==  headers[item] and true_folder_list[idx].strip().lower() == folders[item]:
+                    # add one if one of the top-5 headers matches the true header
                     exist_in_top5 += 1
 
+    # calculate top-5 accuracy
     top_5_acc = exist_in_top5/len(test_query_list)
     return top_5_acc
 
@@ -218,6 +210,7 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
 
     reciprocal_rank = 0
 
+    # choose the model and load its relevant models, retrievers, and tokenizers (so that it does not be reloaded in the for loop)
     if search_model == "bm25": 
         df, corpus, retriever = bm25_search_build_idx(path_input_csv)
     elif search_model == "e5":
@@ -225,7 +218,9 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
     elif search_model == "jina_reranker":
         df, corpus, retriever, model = jina_reranker_load_model(path_input_csv)
 
+    # loop through the test queries
     for idx in range(len(test_query_list)):
+        # choose the model and obtain their search results (mainly their folder and header names)
         if search_model == "bm25": 
             _, _, folders, headers = bm25_search(df, corpus, retriever, input_query=test_query_list[idx], k=5)
         elif search_model == "e5":
@@ -233,17 +228,23 @@ def mrr_5(path_test_csv, path_input_csv, search_model):
         elif search_model == "jina_reranker":
             _, folders, headers = bm25_jina_reranker(df, corpus, retriever, model, test_query_list[idx], k=20)
 
+        # check whether the test header is in the top-5 retrieved headers
         if true_header_label_list[idx].strip().lower() in headers:
-            # position_header = headers.index(true_header_label_list[idx].strip().lower())
+            # loop through the top-5 retrieved headers
             for item in range(len(headers)):
+                # only consider headers where their folders also match
                 if true_header_label_list[idx].strip().lower() ==  headers[item] and true_folder_list[idx].strip().lower() == folders[item]:
+                    # calculate reciprocal rank
                     reciprocal_rank += 1/(item+1)
         else: 
+            # if relevant header is not in top-5, set reciprocal rank to 0
             reciprocal_rank += 0
 
+    # calculate mean reciprocal rank
     mrr_5_score = reciprocal_rank/len(test_query_list)
     return mrr_5_score
 
+# accuracy@5 search methods
 # acc_bm25 = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="bm25")
 # print("Top-5 accuracy =", acc_bm25)
 
@@ -253,6 +254,7 @@ print("Top-5 accuracy = ", acc_e5)
 # acc_reranker = top_5_acc(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="jina_reranker")
 # print("Top-5 accuracy = ", acc_reranker)
 
+# MRR@5 search method
 # mrr_bm25 = mrr_5(path_test_csv = "1p36_persona_queries_150_test.csv", path_input_csv = "all_folders_1p36.csv", search_model="bm25")
 # print("MRR@5 score =", mrr_bm25)
 
