@@ -38,7 +38,7 @@ tokenizer = AutoTokenizer.from_pretrained('intfloat/multilingual-e5-small')
 model = AutoModel.from_pretrained('intfloat/multilingual-e5-small')
 
 # tokenize the input texts
-batch_dict = tokenizer(input_texts, max_length=256, padding=True, truncation=True, return_tensors='pt')
+batch_dict = tokenizer(input_texts, max_length=128, padding=True, truncation=True, return_tensors='pt')
 
 # obtain the output embeddings
 outputs = model(**batch_dict)

@@ -53,7 +53,7 @@ documents = ranked_documents
 sentence_pairs = [[query, doc] for doc in documents]
 
 # compute scores between sentence pairs
-scores = model.compute_score(sentence_pairs, max_length=256)
+scores = model.compute_score(sentence_pairs, max_length=128)
 
 # make corresponding pairs/tuples between header and score
 pairs_header_score = list(zip(headers_list, scores, folders_list))
